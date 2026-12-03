@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Run tests on Python save",
+  "description": "When a Python file in app/ or tests/ is saved, run the fast test suite and report failures.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["app/**/*.py", "tests/**/*.py"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "A Python file was just saved. Run `pytest -q` from the repo root. If any test fails, show the failing test name and the first error line, and suggest the smallest fix. Do not edit files unless asked."
+  }
+}

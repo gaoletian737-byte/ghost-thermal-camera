@@ -1,0 +1,152 @@
+# Design: Ghost Thermal Camera
+
+## Overview
+
+A FastAPI server owns all numerics (NumPy + PyTorch). A single static HTML/JS page is the
+UI. A séance streams progress to the page with Server-Sent Events (SSE).
+
+```
+Browser (static/index.html)
+   |  GET /api/scenes, POST /api/encode, POST /api/seance
+   |  GET /api/seance/{id}/events  (SSE stream)
+   v
+FastAPI (app/main.py)
+   |-> data.py      load MASTER chunk or synthetic cube, crop
+   |-> optics.py    build Phi, forward model Y = sum(X * Phi)
+   |-> dip.py       U-Net, warm start, loss, early stop, cancel
+   |-> metrics.py   PSNR, SSIM, per-band PSNR
+   |-> render.py    2%-98% stretch, PNG/base64, false colour
+```
+
+## Components and interfaces
+
+### data.py
+
+- `list_scenes() -> list[Scene]`
+- `load_cube(scene_id, crop: tuple[int,int,int,int]) -> (X: float32[H,W,12], wavelengths: float32[12])`
+- MASTER chunk format (from the author's files): HDF5 with datasets `gt_cube` `(512, 716, 12)` and `wavelengths`.
+- Synthetic fallback: smooth random cube with seed 42, wavelengths `linspace(8, 12, 12)` um.
+
+### optics.py
+
+- `make_mask(h, w, c, seed) -> float32[H,W,C]` using `np.random.default_rng(seed).random(...)`.
+- `forward(X, Phi) -> float32[H,W]`: `np.sum(X * Phi, axis=2)`.
+- Torch twin `forward_t(X_t, Phi_t)`: `torch.sum(X_t * Phi_t, dim=1, keepdim=True)` with tensors `(1, C, H, W)`.
+- Optional noise (off by default): additive Gaussian on `Y` with a stated sigma.
+
+### dip.py
+
+Network, same structure as the author's notebook `04 dip 改 函数 +热启动+unet +早停.ipynb`:
+
+| Part | Layers |
+|---|---|
+| down1 | 2 x (Conv3x3 reflect, BN, LeakyReLU 0.2), 32 -> 64, MaxPool 2 |
+| down2 | same, 64 -> 128, MaxPool 2 |
+| center | 2 x conv, 128 -> 256 |
+| up1 | bilinear x2, concat skip, 384 -> 128 |
+| up2 | bilinear x2, concat skip, 192 -> 64 |
+| final | Conv1x1 64 -> 12, Softplus |
+
+Optimisation defaults (from the notebook, configurable):
+
+| Setting | Default |
+|---|---|
+| input `z` (warm start) | `Y` repeated to 32 channels + N(0, 0.01) noise |
+| optimiser | Adam, lr 1e-3 |
+| loss | `MSE(forward_t(Xhat, Phi), Y) + tau * TV(Xhat)`, tau = 1e-3 |
+| TV | mean abs difference along H plus along W |
+| max iterations | 1000 |
+| early stop | patience 50, min_delta 1e-4, restore best weights |
+
+`run_seance(X_shape, Phi, Y, cfg, on_progress, cancel_event) -> Result` runs in a worker
+thread. It calls `on_progress` every `cfg.report_every` (default 10) iterations and checks
+`cancel_event` every iteration.
+
+### metrics.py
+
+- `psnr(X, Xhat)` and `ssim(X, Xhat)` from scikit-image, `data_range = X.max() - X.min()`, `channel_axis=2` for SSIM.
+- `band_psnr(X, Xhat) -> float[12]`.
+
+### render.py
+
+- `stretch(band) -> uint8`: 2%-98% percentile stretch over pixels > 0, same as the notebook.
+- `to_png_b64(uint8 array) -> str`.
+- `false_colour(X)`: three bands mapped to RGB for the scene preview.
+
+### main.py (HTTP API)
+
+| Route | Body / params | Returns |
+|---|---|---|
+| `GET /api/scenes` | | scene list, max crop for this host |
+| `POST /api/encode` | scene, crop, seed, noise | snapshot PNG, mask PNG for a band, session token |
+| `POST /api/seance` | token, cfg | séance id (409 if one is running) |
+| `GET /api/seance/{id}/events` | | SSE: `progress`, `done`, `error`, `cancelled` |
+| `POST /api/seance/{id}/banish` | | 202 |
+| `GET /api/seance/{id}/band/{k}` | `kind=true|pred` | PNG |
+| `GET /api/seance/{id}/spectrum` | `x, y` | true and predicted 12-point spectra |
+
+State lives in memory, keyed by token. One worker thread per séance. A host-wide cap of
+2 concurrent séances protects the free CPU host.
+
+### Front end (static/)
+
+Four panels in a row, one per step: **Choose -> Encode -> Summon -> Compare**.
+Fog overlay opacity follows `1 - normalised progress`. Slider compare uses two stacked
+canvases with a clip rectangle. Spectrum plot is a small inline SVG. No build step.
+
+## Data models
+
+```python
+@dataclass
+class SeanceConfig:
+    iterations: int = 1000
+    lr: float = 1e-3
+    tau: float = 1e-3
+    z_dim: int = 32
+    patience: int = 50
+    min_delta: float = 1e-4
+    report_every: int = 10
+    torch_seed: int = 0
+
+@dataclass
+class Result:
+    Xhat: np.ndarray          # (H, W, 12), float32, >= 0
+    iterations_run: int
+    stopped_early: bool
+    best_loss: float
+    device: str
+```
+
+## Error handling
+
+| Case | Behaviour |
+|---|---|
+| MASTER file missing | synthetic scene, labelled "synthetic" |
+| crop not divisible by 4 or too large | 422 with the allowed sizes |
+| second séance from same token | 409 with a plain message |
+| host cap reached | 503 "the spirits are busy, try again in a minute" |
+| NaN in loss | stop, send `error` event, keep last good weights |
+| client disconnects | cancel the séance |
+
+## Correctness properties (property-based tests, Hypothesis)
+
+1. **Linearity**: `forward(a*X1 + b*X2, Phi) == a*forward(X1, Phi) + b*forward(X2, Phi)` (within float tolerance).
+2. **Shape**: `forward` maps `(H, W, C)` to `(H, W)` for any valid H, W, C.
+3. **Determinism**: same `(h, w, c, seed)` gives the same mask; values lie in `[0, 1)`.
+4. **Torch/NumPy agreement**: `forward_t` equals `forward` after permuting axes.
+5. **Non-negative output**: the U-Net output is `>= 0` for any input.
+6. **Stretch range**: `stretch` output is `uint8` in `[0, 255]`, including constant bands.
+7. **Metric sanity**: `psnr(X, X)` is infinite; `ssim(X, X) == 1`.
+8. **Shape round trip**: U-Net output shape equals `(1, 12, H, W)` for every H, W divisible by 4.
+
+## Testing strategy
+
+- `pytest` + `hypothesis` for the properties above (fast, CPU).
+- One smoke test: 32 x 32 synthetic crop, 30 iterations, loss goes down, no NaN.
+- One API test with FastAPI `TestClient`: encode, start séance, receive at least one `progress` and one `done` event.
+- Manual: full 512 x 716 run on a local RTX 3060 Ti for the demo video, numbers recorded with settings.
+
+## Deployment
+
+- Local: `python -m uvicorn app.main:app --host 127.0.0.1 --port 8000`.
+- Public: Hugging Face Space (Docker SDK, CPU basic). `MAX_CROP=128` set by environment.

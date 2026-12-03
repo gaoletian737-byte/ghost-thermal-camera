@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.hypothesis/
+.ipynb_checkpoints/
+
+# Data and results (large files stay out of git)
+data/*
+!data/README.md
+*.h5
+*.hdf5
+outputs/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+
+# NOTE: never ignore .kiro/ -- the hackathon requires it in the repo.

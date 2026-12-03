@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Physics guard",
+  "description": "When optics.py, dip.py or metrics.py changes, check the change against the physics and honesty steering rules.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["app/optics.py", "app/dip.py", "app/metrics.py"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Review the change just saved against .kiro/steering/physics-and-honesty.md. Check: the forward model is still sum(X * Phi); Phi stays in [0, 1); the network output stays non-negative; PSNR/SSIM data_range is unchanged. Report any rule that was broken, quoting the line. Do not edit files."
+  }
+}
