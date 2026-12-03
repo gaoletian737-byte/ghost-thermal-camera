@@ -25,7 +25,8 @@ FastAPI (app/main.py)
 - `list_scenes() -> list[Scene]`
 - `load_cube(scene_id, crop: tuple[int,int,int,int]) -> (X: float32[H,W,12], wavelengths: float32[12])`
 - MASTER chunk format (from the author's files): HDF5 with datasets `gt_cube` `(512, 716, 12)` and `wavelengths`.
-- Synthetic fallback: smooth random cube with seed 42, wavelengths `linspace(8, 12, 12)` um.
+- Real data facts (checked 2026-12-03 on `..._V02_MI/chunk_01.h5`): wavelengths 3.281-5.118 um, values -0.145 to 4.24, mean 1.41. Negative pixels exist; Softplus output cannot reach them, so they set a small error floor.
+- Synthetic fallback: Planck radiance mixtures (seed 42) at the 12 MASTER wavelengths.
 
 ### optics.py
 
@@ -58,7 +59,12 @@ Optimisation defaults (from the notebook, configurable):
 | max iterations | 1000 |
 | early stop | patience 50, min_delta 1e-4, restore best weights |
 
-`run_seance(X_shape, Phi, Y, cfg, on_progress, cancel_event) -> Result` runs in a worker
+Change from the notebook (stated on purpose): the notebook restores the best weights and
+then calls `model.eval()`, which switches BatchNorm to running statistics, so the final
+image is not the one that produced the best loss. The app keeps the network output from
+the best-loss iteration instead, so the image and the reported best loss match.
+
+`run_seance(Phi, Y, cfg, on_progress, cancel_event) -> Result` runs in a worker
 thread. It calls `on_progress` every `cfg.report_every` (default 10) iterations and checks
 `cancel_event` every iteration.
 
@@ -137,7 +143,8 @@ class Result:
 5. **Non-negative output**: the U-Net output is `>= 0` for any input.
 6. **Stretch range**: `stretch` output is `uint8` in `[0, 255]`, including constant bands.
 7. **Metric sanity**: `psnr(X, X)` is infinite; `ssim(X, X) == 1`.
-8. **Shape round trip**: U-Net output shape equals `(1, 12, H, W)` for every H, W divisible by 4.
+8. **Shape round trip**: U-Net output shape equals `(1, 12, H, W)` for every H, W divisible by 4 and at least 8.
+   (Found by Hypothesis on 2026-12-03: side 4 fails, because the bottleneck is 1 px and reflect padding needs 2. The app's minimum crop is 16.)
 
 ## Testing strategy
 

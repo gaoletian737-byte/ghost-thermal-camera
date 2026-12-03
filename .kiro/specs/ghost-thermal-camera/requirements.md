@@ -5,8 +5,8 @@
 Ghost Thermal Camera is a web app for the Kiroween 2026 hackathon (Frankenstein category).
 It stitches together three things that do not usually meet:
 
-1. **Metasurface optics**: a random metasurface mask squeezes a 12-band long-wave infrared
-   cube (8-12 um) into one 2D snapshot.
+1. **Metasurface optics**: a random metasurface mask squeezes a 12-band mid-wave infrared
+   cube (MASTER bands 3.3-5.1 um) into one 2D snapshot.
 2. **Unsupervised deep learning**: a Deep Image Prior (DIP) U-Net recovers all 12 bands from
    that single snapshot, with no training data.
 3. **A haunted web UI**: the user watches the 12 "ghost" bands rise out of the blurred
