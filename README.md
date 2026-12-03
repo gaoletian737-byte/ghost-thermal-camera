@@ -15,6 +15,18 @@ learning + a haunted web UI.
 3. **Summon**: a U-Net learns, with no training data, a 12-band cube whose encoded image matches the snapshot.
 4. **Compare**: slide between truth and reconstruction; read PSNR, SSIM and per-pixel spectra.
 
+## Run locally
+
+```
+pip install -r requirements.txt
+python -m pytest
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+Point the app at MASTER chunks (HDF5 with `gt_cube` of shape `(H, W, 12)`) with
+`GHOST_DATA_DIRS=<folder>`; without data it uses a synthetic scene.
+Command-line run: `python scripts/run_cli.py --synthetic --crop 0 0 64 64`.
+
 ## License
 
 MIT, see [LICENSE](LICENSE).

@@ -1,41 +1,41 @@
 # Tasks: Ghost Thermal Camera
 
-- [ ] 1. Project skeleton
-  - [ ] 1.1 `requirements.txt`, `app/` package, `static/`, `tests/`, `scripts/`
-  - [ ] 1.2 `pytest` runs with zero tests
+- [x] 1. Project skeleton
+  - [x] 1.1 `requirements.txt`, `app/` package, `static/`, `tests/`, `scripts/`
+  - [x] 1.2 `pytest` runs (17 tests pass, 2026-12-03)
   - _Requirements: 6.1_
 
-- [ ] 2. Optics core
-  - [ ] 2.1 `optics.make_mask` and `optics.forward` (NumPy)
-  - [ ] 2.2 `optics.forward_t` (Torch)
-  - [ ] 2.3 Property tests 1-4
+- [x] 2. Optics core
+  - [x] 2.1 `optics.make_mask` and `optics.forward` (NumPy)
+  - [x] 2.2 `optics.forward_t` (Torch)
+  - [x] 2.3 Property tests 1-4
   - _Requirements: 2.1, 2.2, 2.4_
 
 - [ ] 3. Data loading
-  - [ ] 3.1 MASTER HDF5 loader (`gt_cube`, `wavelengths`) with crop
-  - [ ] 3.2 Synthetic fallback cube
+  - [x] 3.1 MASTER HDF5 loader (`gt_cube`, `wavelengths`) with crop
+  - [x] 3.2 Synthetic fallback cube
   - [ ] 3.3 `scripts/find_master_data.py`: locate or download MASTER chunks
   - _Requirements: 1.1, 1.2, 1.4, 1.5, 6.4_
 
-- [ ] 4. DIP reconstruction
-  - [ ] 4.1 U-Net as in design
-  - [ ] 4.2 Warm start, loss with TV, early stop, best-weight restore
-  - [ ] 4.3 Progress callback and cancel event
-  - [ ] 4.4 NaN guard
-  - [ ] 4.5 Property tests 5 and 8, smoke test
+- [x] 4. DIP reconstruction
+  - [x] 4.1 U-Net as in design
+  - [x] 4.2 Warm start, loss with TV, early stop, best-weight restore
+  - [x] 4.3 Progress callback and cancel event
+  - [x] 4.4 NaN guard
+  - [x] 4.5 Property tests 5 and 8, smoke test
   - _Requirements: 3.1-3.4, 3.7_
 
-- [ ] 5. Metrics and rendering
-  - [ ] 5.1 PSNR, SSIM, per-band PSNR
-  - [ ] 5.2 2%-98% stretch, PNG/base64, false colour
-  - [ ] 5.3 Property tests 6 and 7
+- [x] 5. Metrics and rendering
+  - [x] 5.1 PSNR, SSIM, per-band PSNR
+  - [x] 5.2 2%-98% stretch, PNG/base64, false colour
+  - [x] 5.3 Property tests 6 and 7
   - _Requirements: 4.1, 4.2, 4.5_
 
-- [ ] 6. HTTP API
-  - [ ] 6.1 Scenes and encode routes
-  - [ ] 6.2 Séance start, SSE events, banish, concurrency limits
-  - [ ] 6.3 Band PNG and spectrum routes
-  - [ ] 6.4 API test with `TestClient`
+- [x] 6. HTTP API
+  - [x] 6.1 Scenes and encode routes
+  - [x] 6.2 Séance start, SSE events, banish, concurrency limits
+  - [x] 6.3 Band PNG and spectrum routes
+  - [x] 6.4 API test with `TestClient`
   - _Requirements: 1.3, 2.3, 3.2, 3.5, 3.6, 4.3, 4.4_
 
 - [ ] 7. Haunted front end
