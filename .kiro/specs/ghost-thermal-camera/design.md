@@ -157,3 +157,61 @@ class Result:
 
 - Local: `python -m uvicorn app.main:app --host 127.0.0.1 --port 8000`.
 - Public: Hugging Face Space (Docker SDK, CPU basic). `MAX_CROP=128` set by environment.
+
+## Version 2: the night pipeline (added 2026-12-04, after it was built)
+
+This is the version that was submitted. It replaced the DIP / MASTER design above once the experiments
+showed that brightness metrics (PSNR, SSIM) hardly tell an ideal broadband camera from the 12-band one
+(tasks 11-14). The sections above are kept as the first design.
+
+```
+Browser (static/index.html, static/app.js)
+   |  GET /api/night/scenes, GET /api/night/scene/{id}/thumb
+   |  POST /api/night/capture, POST /api/night/seance, GET /api/night/spectrum
+   v
+FastAPI (app/main.py includes app/night_api.py)
+   |-> night_scene.py     build the night (FIXED = demo scene; sample(seed) = new layouts)
+   |-> srnet.py           mask_patch(512, 512, seed); snapshot Y = sum_k Phi_k X_k, noise-free
+   |-> srnet_night_v5.py  local least squares + gated SRNet -> decoded cube
+   |-> mathrecon.py       indices on reliable pixels: flame index, colour temperature, ghost score
+   |-> night_check.py     pass test against the simulation's truth (only to score)
+```
+
+### Components
+
+- `night_scene.py`: physics-based night generator, 512 x 512 x 12 (3.28-5.12 um): sky emission, path
+  absorption, graves, a ghost, pumpkins with candles, a haunted house with a hot flue, an open flame and
+  an ember heap made equally bright in broadband pixel by pixel, methane wisps against the sky.
+  `FIXED` rebuilds the demo scene bit for bit. Labels used by the pass test: 1 flame, 2 embers, 3 gas.
+- `srnet.py` `mask_patch(h, w, seed)`: a window of one random 1024 x 1024 x 12 mask (seed 2024),
+  divided by its maximum. The web app uses window 100.
+- `srnet_night_v5.py`: local weighted least squares in 8 x 8 windows (stride 2) gives a colour and a
+  misfit `q` per pixel. Gate `G = sigmoid(4 ln(q / (10 median q)))`. SRNet (Bian et al., Nature 2024;
+  network code fetched at setup) corrects the least-squares colour only where `G` is high, which is at
+  fires and edges. Brightness comes from each pixel's own measurement.
+- `mathrecon.py` `indices(A, reliable)`:
+  - flame index: how far ln(L * lambda^5) at 4.18 um sticks out above the straight line (in 1/lambda)
+    from 4.06 to 4.67 um; a flame pixel is hot (brightness temperature at 4.06 um > 400 K) with index > 0.08;
+  - colour temperature from 3.90 and 4.97 um (Wien form), so no emissivity is needed;
+  - ghost score: matched filter for "3.28 um up, 3.44 um up by 0.48 of that, the rest unchanged" on
+    ln radiance minus its 25-px local mean, whitened by the background covariance, on reliable pixels
+    only (misfit < 5 x median, away from hot pixels); detections are score > 5 in parts of >= 30 px.
+- `night_check.py`: the pass test. Every wisp has >= 20% of its pixels detected; <= 50 detections
+  farther than 8 px from any wisp; flame index >= 0.15 for the flame and <= 0.05 for the embers;
+  <= 10% of the embers read as flame; both colour temperatures within 10% of the truth's.
+- `night_api.py`, `static/`: the web app. Scenes are generated on the fly, so no data download is needed.
+- `scripts/build_static_demo.py`, `space/README_static.md`: the hosted demo, 9 nights decoded ahead of
+  time by the same API and replayed by the same page (`window.GHOST_STATIC`).
+- `scripts/eval_night_web_path.py`: the README results table, scored with the web app's own code path.
+
+### Testing
+
+- `tests/test_night.py`, `tests/test_night_api.py` and the property tests above; 30 tests in all.
+- Training and evaluation scripts keep the demo scene out of training and validation (checked by its
+  SHA256).
+
+### Deployment
+
+- Local: `python scripts/fetch_srnet_arch.py`, then `python -m uvicorn app.main:app --host 127.0.0.1 --port 8000`.
+- Public: free Hugging Face Spaces run no Python, so the public URL is a static Space. `space/Dockerfile*`
+  build the live night app for a plan that runs Python, and fetch SRNet's network code during the build.

@@ -1,5 +1,8 @@
 # Devpost submission (draft to copy from)
 
+> This is the draft written before submitting. The final text is the one on Devpost:
+> https://devpost.com/software/ghost-thermal-camera
+
 **Project name:** Ghost Thermal Camera
 
 **Elevator pitch (≤ 200 characters):**
@@ -77,7 +80,7 @@ and that a classical estimate plus a gated network can beat the network alone.
 
 ## What's next
 
-Sensor noise (the method loses the gas at 0.1% noise today), real metasurface masks, and real
+Sensor noise (the training-free method loses the gas at 0.1% noise; the SRNet version has not been tested with noise yet), real metasurface masks, and real
 night-time measurements.
 
 ---

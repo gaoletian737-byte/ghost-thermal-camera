@@ -9,9 +9,9 @@ network + spectral physics, stitched into one haunted web app.
   — a free static Space that replays 9 nights the real pipeline decoded ahead of time (Hugging Face
   runs Python Spaces only on a paid plan). To decode new nights live, run the app locally (below).
 - Demo video (2 min 24 s, English voice-over and captions): [youtu.be/wgA4IjgteLs](https://youtu.be/wgA4IjgteLs)
-- How Kiro was used: [KIRO.md](KIRO.md) · Spec: [`.kiro/specs/ghost-thermal-camera/`](.kiro/specs/ghost-thermal-camera/)
+- How Kiro was used: [KIRO.md](https://github.com/gaoletian737-byte/ghost-thermal-camera/blob/main/KIRO.md) · Spec: [`.kiro/specs/ghost-thermal-camera/`](https://github.com/gaoletian737-byte/ghost-thermal-camera/tree/main/.kiro/specs/ghost-thermal-camera)
 
-![Ordinary thermal camera vs ghost camera](docs/demo_srnet_night_en.png)
+![Ordinary thermal camera vs ghost camera](https://raw.githubusercontent.com/gaoletian737-byte/ghost-thermal-camera/main/docs/demo_srnet_night_en.png)
 
 ## Why
 
@@ -38,17 +38,23 @@ never *what colour*. On Halloween night that hides three things:
 
 ## Results
 
-Noise-free snapshots, SRNet mask windows 100, 101, 102. Scenes never used in training.
+Noise-free snapshots, SRNet mask windows 100, 101, 102. Scenes never used in training. Scored with the
+web app's own code path: `python scripts/eval_night_web_path.py` (about 1 min on a CPU).
 "Pass" = every ghost fire has ≥ 20% of its pixels found, ≤ 50 false ghost-fire pixels, flame index
 ≥ 0.15 for the flame and ≤ 0.05 for the embers, ≤ 10% of the embers read as flame, temperatures
 within 10% of the truth.
 
 | Scene | Ghost fires found | False pixels | Flame index (flame / embers) | Embers read as flame | Temperature (flame / embers) | Pass |
 |---|---|---|---|---|---|---|
-| Demo scene, mask 100 | 32 / 60 / 52 % | 0 | 0.34 / −0.01 | 0.1% | 1231 / 906 K (truth 1190 / 906) | ✓ |
-| Demo scene, mask 101 | 29 / 61 / 54 % | 0 | 0.34 / −0.01 | 0.1% | 1223 / 907 K | ✓ |
-| Demo scene, mask 102 | 32 / 59 / 53 % | 0 | 0.34 / −0.01 | 0.1% | 1231 / 907 K | ✓ |
-| Test scene 5005, masks 100–102 | 47–65 % | 0 | 0.28–0.30 / −0.01 | 0–0.1% | 1273–1291 / 946–947 K (truth 1279 / 944) | ✓ |
+| Demo scene, mask 100 | 38 / 66 / 58 % | 0 | 0.34 / −0.01 | 0.1% | 1231 / 906 K (truth 1190 / 906) | ✓ |
+| Demo scene, mask 101 | 37 / 65 / 59 % | 0 | 0.34 / −0.01 | 0.1% | 1223 / 907 K | ✓ |
+| Demo scene, mask 102 | 38 / 66 / 57 % | 0 | 0.34 / −0.01 | 0.1% | 1231 / 907 K | ✓ |
+| Test scene 5005, masks 100–102 | 50–68 % | 0 | 0.28–0.30 / −0.01 | 0–0.1% | 1273–1291 / 946–947 K (truth 1279 / 944) | ✓ |
+| 4 new random nights (6000–6003), mask 100 | 44–69 % | 0 | 0.30–0.36 / −0.01 | 0–0.2% | flame within 9%, embers within 0.3% of the truth | ✓ |
+
+An earlier version of this table came from the training script's own check, which reads the
+least-squares colour from a float16 cache; that rounding lowered the ghost-fire hits by about 6 points
+(demo scene, mask 100: 32 / 60 / 52 %). The web app computes the colour live, as above.
 
 A séance takes about 6 s on a 2-thread CPU in our test (least squares 5.0 s, SRNet 0.7 s, indices 0.5 s).
 

@@ -17,6 +17,8 @@ written first (tasks 1–9: optics, data, DIP, metrics, API, front end, deploy, 
 - Tasks 11–13: when the experiments showed that broadband and 12 bands differ only for some targets,
   the plan changed to one night scene, a training-free decoder, and a 25-scene dataset for SRNet.
 - Task 14: the web app was re-specified on top of the night pipeline.
+- `requirements.md` and `design.md` were written for the first version (MASTER data and DIP). Their
+  "Version 2" sections, which describe the night pipeline, were added on 4 December, after it was built.
 
 Each task names its files and its check, so "done" always meant "the test or the number exists".
 Compared with plain chatting ("vibe coding"), the spec stopped us twice from building UI on top of a
@@ -43,6 +45,8 @@ result that later turned out to be wrong.
 - **Run tests on save** — when a Python file in `app/` or `tests/` is saved, run `pytest -q` and report
   the first failure.
 
+The two hooks were written for the Kiro IDE; the project was built in Kiro Crew, where they did not run.
+
 ## Property-based testing
 
 `tests/test_properties.py` uses Hypothesis on the optics and metrics: the forward model is linear, the
@@ -62,7 +66,7 @@ U-Net, which became the minimum-crop rule in the spec and the API. The suite has
   (values of −707) within minutes instead of after an hour.
 - **A durable work ledger.** The overnight goal ("find a method that detects the ghost fire, else train
   SRNet until it passes; the demo scene must not change") was written to the session ledger with the
-  SHA256 of the demo scene, so the work survived context compaction and the power cut.
+  SHA256 of the demo scene, so the work survived context compaction.
 - **Several sessions on one project.** A separate review session read the other chats and the repo and
   flagged two problems before publishing: the SRNet code has no license (now fetched, not copied) and
   two scripts held the person's private gain curve (now kept local).

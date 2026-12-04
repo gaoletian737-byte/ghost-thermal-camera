@@ -44,17 +44,25 @@
   - [ ] 7.3 Compare slider, band picker, spectrum plot on click
   - [ ] 7.4 Reduced-motion support
   - _Requirements: 4.3, 4.4, 5.1-5.4_
+  - Note 2026-12-04: superseded by 14 (the front end was rebuilt on the night pipeline)
 
 - [ ] 8. Deploy
   - [ ] 8.1 Dockerfile for Hugging Face Spaces, `MAX_CROP=128`
-  - [ ] 8.2 Public URL works end to end
+  - [x] 8.2 Public URL works end to end
   - _Requirements: 6.2, 6.3_
+  - Note 2026-12-04: free Spaces run no Python, so the public URL is a static Space
+    (`scripts/build_static_demo.py`) that replays 9 nights the real pipeline decoded. `space/Dockerfile*`
+    build the live night app for a plan that runs Python; `MAX_CROP` belonged to the DIP version.
 
 - [ ] 9. Submission
   - [ ] 9.1 Full-size GPU run, record numbers with settings
-  - [ ] 9.2 README: what, why, how to run, how Kiro was used
+  - [x] 9.2 README: what, why, how to run, how Kiro was used
   - [x] 9.3 Demo video under 3 minutes on YouTube (public)
-  - [ ] 9.4 Devpost form, Frankenstein category
+  - [x] 9.4 Devpost form, Frankenstein category
+  - [x] 9.5 Consistency pass before the deadline (added 2026-12-04): README table from
+    `scripts/eval_night_web_path.py`, hooks wording, spec Version 2 sections, full links in the README
+  - Note 2026-12-04: 9.1 superseded by the night pipeline; the first version's full-image result on
+    MASTER (33.8 dB ideal broadband vs 36.1 dB SRNet) is quoted in KIRO.md without its full settings
 
 - [ ] 10. Haunted training dataset (added 2026-12-03)
   - [x] 10.1 `scripts/master_stats.py`: MASTER band mean/std/correlation, 8 spectral classes, texture slope, real fire pixels -> `app/master_stats.json` (contiguous 512 x 512 blocks only)
@@ -78,7 +86,7 @@
   - [x] 13.3 `app/night_check.py`: the pass test (plain and reliable-pixel versions)
   - [x] 13.4 SRNet v1 (pure) fails; v5 (`app/srnet_night_v5.py`: corrects the least-squares colour only where its fit is poor) passes both test scenes on masks 100-102
   - [x] 13.5 `tests/test_night.py`
-- [ ] 14. Web app on the night pipeline (replaces 7)
+- [x] 14. Web app on the night pipeline (replaces 7)
   - [x] 14.1 API: scenes generated on the fly, snapshot, seance (least squares + SRNet v5), indices, detections, spectrum
   - [x] 14.2 Front end: dark Halloween page; broadband vs 12 bands; three index maps; detections; spectrum on click; reduced motion
-  - [ ] 14.3 `scripts/fetch_srnet_arch.py` in the Docker build (SRNet code is not redistributed)
+  - [x] 14.3 `scripts/fetch_srnet_arch.py` in the Docker build (SRNet code is not redistributed): both `space/Dockerfile` and `space/Dockerfile.github` run it

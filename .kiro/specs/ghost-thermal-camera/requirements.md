@@ -102,3 +102,57 @@ metasurface spectral encoding. The app code is written new for this hackathon, w
 ## Open questions
 
 - Can MASTER L1B crops be redistributed in the repo? Until confirmed, the repo ships only a synthetic sample and a download script.
+
+## Requirements, version 2: the night pipeline (added 2026-12-04, after it was built)
+
+Requirements 1-6 describe the first version (MASTER data and DIP). The submitted app follows these.
+
+### Requirement 7: A night with things one band cannot tell
+
+**User story:** As a judge, I want a scene where a broadband thermal camera fails, so that the 12 bands have something to prove.
+
+#### Acceptance criteria
+
+1. THE SYSTEM SHALL generate 512 x 512 x 12 night scenes (3.28-5.12 um) from physics: sky emission, path absorption, graves, a ghost, pumpkins with candles, a haunted house with a hot flue.
+2. THE SYSTEM SHALL place an open flame and an ember heap that are equally bright in broadband, pixel by pixel.
+3. THE SYSTEM SHALL place methane wisps against the sky that change the broadband picture by about 0.1%.
+4. WHEN the scene id is `demo` THE SYSTEM SHALL rebuild the fixed demo scene bit for bit, and the demo scene SHALL NOT be used for training or validation.
+
+### Requirement 8: Decode one snapshot
+
+**User story:** As a visitor, I want all 12 bands back from one coded image, so that I see what the metasurface camera can do.
+
+#### Acceptance criteria
+
+1. WHEN the user takes a snapshot THE SYSTEM SHALL compute `Y = sum_k Phi_k X_k` with a seeded mask window, with no noise.
+2. WHEN the user holds the séance THE SYSTEM SHALL decode all 12 bands from `Y` alone: local least squares, corrected by SRNet only where the least-squares misfit is high.
+3. THE SYSTEM SHALL take each pixel's brightness from its own measurement.
+
+### Requirement 9: Read the colours of heat
+
+**User story:** As a visitor, I want to see what only the spectrum can tell, so that I understand why 12 bands matter.
+
+#### Acceptance criteria
+
+1. WHEN the séance ends THE SYSTEM SHALL show a flame index map (4.18 um bump), a colour temperature map (3.90 / 4.97 um) and a ghost-fire score map (3.28 + 3.44 um matched filter).
+2. THE SYSTEM SHALL compute the ghost-fire score only on pixels the least-squares fit explains well, and say so on the page.
+3. WHEN the user clicks a pixel THE SYSTEM SHALL plot the decoded and the true 12-band spectrum.
+
+### Requirement 10: An honest scoreboard
+
+**User story:** As a judge, I want every claim checked against the truth, so that I can trust the result.
+
+#### Acceptance criteria
+
+1. WHEN the séance ends THE SYSTEM SHALL score it against the simulation's truth with the pass test (`app/night_check.py`) and show every check.
+2. THE SYSTEM SHALL NOT tune on the demo or test scenes, and the README SHALL list what did not work.
+3. THE SYSTEM SHALL say on the page that the scenes are simulated and the snapshot is noise-free.
+
+### Requirement 11: Open it without Python
+
+**User story:** As a judge, I want a link that works in a browser, so that I can try the app without installing anything.
+
+#### Acceptance criteria
+
+1. THE SYSTEM SHALL offer a hosted static demo that replays nights the real pipeline decoded ahead of time, and say so on the page.
+2. THE SYSTEM SHALL run live on a local machine with `pip install -r requirements.txt`, `python scripts/fetch_srnet_arch.py` and one start command.
