@@ -7,6 +7,7 @@ the reported best loss always belong together.
 """
 from __future__ import annotations
 
+import copy
 import math
 import threading
 import time
@@ -81,12 +82,12 @@ def tv_loss(x: torch.Tensor) -> torch.Tensor:
 
 @dataclass
 class SeanceConfig:
-    iterations: int = 1000
+    iterations: int = 1500
     lr: float = 1e-3
-    tau: float = 1e-3
+    tau: float = 1e-4
     z_dim: int = 32
     z_noise: float = 0.01
-    patience: int = 50
+    patience: int = 1500
     min_delta: float = 1e-4
     report_every: int = 10
     torch_seed: int = 0
@@ -146,7 +147,7 @@ def run_seance(
     opt = torch.optim.Adam(model.parameters(), lr=cfg.lr)
     mse = nn.MSELoss()
 
-    best_loss, best_it, best_X = math.inf, -1, None
+    best_loss, best_it, best_state = math.inf, -1, None
     stall, it, stopped_early, cancelled, error = 0, -1, False, False, None
     history: list[dict] = []
     t0 = time.perf_counter()
@@ -169,7 +170,7 @@ def run_seance(
 
         if lv < best_loss - cfg.min_delta:
             best_loss, best_it, stall = lv, it, 0
-            best_X = X_t.detach().clone()
+            best_state = copy.deepcopy(model.state_dict())
         else:
             stall += 1
 
@@ -190,9 +191,11 @@ def run_seance(
             stopped_early = True
             break
 
-    if best_X is None:  # cancelled or failed before any good step
-        with torch.no_grad():
-            best_X = model(z)
+    if best_state is not None:  # eval mode at best weights, as in the author's notebook
+        model.load_state_dict(best_state)
+    model.eval()
+    with torch.no_grad():
+        best_X = model(z)
     return Result(
         Xhat=_to_numpy(best_X),
         iterations_run=it + 1,

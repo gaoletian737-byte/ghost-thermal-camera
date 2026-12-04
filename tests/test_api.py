@@ -24,10 +24,23 @@ def _events(client, sid):
     return out
 
 
-def _encode(client, crop=(0, 0, 32, 32)):
-    r = client.post("/api/encode", json={"scene_id": "synthetic", "crop": list(crop), "seed": 7})
+def _encode(client, crop=(0, 0, 32, 32), engine="dip"):
+    r = client.post("/api/encode", json={"scene_id": "synthetic", "crop": list(crop), "seed": 7,
+                                         "engine": engine})
     assert r.status_code == 200, r.text
     return r.json()
+
+
+@pytest.mark.skipif(not main.srnet.available(), reason="SRNet weights not installed")
+def test_srnet_seance(client):
+    enc = _encode(client, crop=(0, 0, 64, 64), engine="srnet")
+    assert enc["engine"] == "srnet"
+    sid = client.post("/api/seance", json={"token": enc["token"]}).json()["seance_id"]
+    ev = _events(client, sid)
+    assert [k for k, _ in ev] == ["progress", "done"]
+    done = ev[-1][1]
+    assert done["settings"]["engine"] == "srnet" and len(done["band_psnr_db"]) == 12
+    assert 0.0 <= done["ssim"] <= 1.0
 
 
 def test_scenes_lists_synthetic(client):

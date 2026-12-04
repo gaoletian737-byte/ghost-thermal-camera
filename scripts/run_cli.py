@@ -24,7 +24,7 @@ def main() -> None:
     src.add_argument("--synthetic", action="store_true")
     p.add_argument("--crop", type=int, nargs=4, metavar=("TOP", "LEFT", "H", "W"), default=[0, 0, 128, 128])
     p.add_argument("--seed", type=int, default=100, help="metasurface mask seed")
-    p.add_argument("--iterations", type=int, default=1000)
+    p.add_argument("--iterations", type=int, default=1500)
     p.add_argument("--noise", type=float, default=0.0, help="sensor noise sigma (off by default)")
     a = p.parse_args()
 

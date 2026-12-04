@@ -1,5 +1,6 @@
 numpy>=1.26
 torch>=2.2
+einops>=0.7
 h5py>=3.10
 scikit-image>=0.22
 pillow>=10

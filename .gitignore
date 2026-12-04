@@ -20,3 +20,21 @@ Thumbs.db
 .vscode/
 
 # NOTE: never ignore .kiro/ -- the hackathon requires it in the repo.
+
+# SRNet network definition: fetched from the authors' repository (no license there), not redistributed
+app/srnet_arch.py
+
+# Kept local only
+scripts/broadband_vs_bands.py
+scripts/demo_spectral_hide.py
+app/haunted_v2.py
+app/kair/
+models/drunet_gray.pth
+models/ffdnet_gray.pth
+models/srnet_night12_smoke*.pth
+models/srnet_night12_v1_*.pth
+models/srnet_night12_v2_*.pth
+models/srnet_night12_v3_*.pth
+models/srnet_night12_v4_*.pth
+models/srnet_night12_v5_bestl1.pth
+models/srnet_night12_v5_last.pth

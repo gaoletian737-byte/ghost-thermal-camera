@@ -16,7 +16,7 @@ from fastapi.responses import FileResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import data, metrics, optics, render
+from . import data, metrics, optics, render, srnet
 from .dip import SeanceConfig, pick_device, run_seance
 
 MAX_SESSIONS = 20
@@ -40,6 +40,7 @@ class Session:
     Phi: np.ndarray
     Y: np.ndarray
     wavelengths: np.ndarray
+    engine: str = "dip"
     created: float = field(default_factory=time.time)
     seance_id: str | None = None
 
@@ -120,14 +121,16 @@ class EncodeIn(BaseModel):
     seed: int = 100
     noise: float = Field(0.0, ge=0.0)
     band: int = 0
+    engine: str = Field("srnet", pattern="^(srnet|dip)$",
+                        description="srnet: trained SRNet + camera noise; dip: unsupervised DIP")
 
 
 class SeanceIn(BaseModel):
     token: str
-    iterations: int = Field(1000, ge=1, le=5000)
+    iterations: int = Field(1500, ge=1, le=5000)
     lr: float = Field(1e-3, gt=0, le=1e-1)
-    tau: float = Field(1e-3, ge=0, le=1.0)
-    patience: int = Field(50, ge=1, le=5000)
+    tau: float = Field(1e-4, ge=0, le=1.0)
+    patience: int = Field(1500, ge=1, le=5000)
     report_every: int = Field(10, ge=1, le=100)
     preview_band: int = 0
 
@@ -152,14 +155,27 @@ def encode(body: EncodeIn):
     except ValueError as e:
         raise HTTPException(422, str(e)) from e
     _band_ok(body.band, X.shape[2])
-    Phi = optics.make_mask(*X.shape, seed=body.seed)
-    Y = optics.add_noise(optics.forward(X, Phi), body.noise, seed=body.seed + 1)
-    s = Session(secrets.token_urlsafe(12), scene, tuple(body.crop), body.seed, body.noise, X, Phi, Y, wl)
+    if body.engine == "srnet":
+        if not srnet.available():
+            raise HTTPException(503, "SRNet weights are not installed on this host; use engine=dip")
+        if body.noise > 0.05:
+            raise HTTPException(422, "for srnet, noise is relative to max(Y); trained range is 0..3/255")
+        try:
+            Phi = srnet.mask_patch(X.shape[0], X.shape[1], body.seed)
+        except ValueError as e:
+            raise HTTPException(422, str(e)) from e
+        Y = srnet.measure(X, Phi, body.noise, seed=body.seed + 1)
+    else:
+        Phi = optics.make_mask(*X.shape, seed=body.seed)
+        Y = optics.add_noise(optics.forward(X, Phi), body.noise, seed=body.seed + 1)
+    s = Session(secrets.token_urlsafe(12), scene, tuple(body.crop), body.seed, body.noise, X, Phi, Y, wl,
+                engine=body.engine)
     with _lock:
         _gc()
         _sessions[s.token] = s
     return {
         "token": s.token,
+        "engine": s.engine,
         "shape": list(X.shape),
         "wavelengths": [round(float(v), 3) for v in wl],
         "scene": {"id": scene.id, "name": scene.name, "kind": scene.kind},
@@ -185,6 +201,9 @@ def _worker(sc: Seance) -> None:
         sc.events.append(("progress", info | {"preview_png": png}))
 
     try:
+        if sess.engine == "srnet":
+            _srnet_worker(sc)
+            return
         res = run_seance(sess.Phi, sess.Y, sc.cfg, on_progress=progress, cancel_event=sc.cancel)
         sc.Xhat = res.Xhat
         summary = {
@@ -215,6 +234,29 @@ def _worker(sc: Seance) -> None:
         sc.events.append(("error", {"message": f"{type(e).__name__}: {e}"}))
     finally:
         sc.finished = True
+
+
+def _srnet_worker(sc: Seance) -> None:
+    """One forward pass of the trained SRNet. Emits one progress event, then done."""
+    sess = sc.session
+    res = srnet.reconstruct(sess.Y, sess.Phi)
+    sc.Xhat = res.Xhat
+    lims = render.limits(sess.X[:, :, sc.preview_band])
+    png = render.to_png_b64(render.stretch(res.Xhat[:, :, sc.preview_band], lims))
+    sc.events.append(("progress", {"iteration": 0, "seconds": res.seconds, "preview_png": png}))
+    X = sess.X
+    sc.events.append(("done", {
+        "settings": {
+            "engine": "srnet", "scene": sess.scene.name, "scene_kind": sess.scene.kind,
+            "crop": list(sess.crop), "mask_seed": sess.seed, "device": res.device,
+            "noise_sigma_rel": sess.noise,
+        },
+        "iterations_run": 1,
+        "seconds": round(res.seconds, 3),
+        "psnr_db": metrics.psnr(X, res.Xhat),
+        "ssim": metrics.ssim(X, res.Xhat),
+        "band_psnr_db": metrics.band_psnr(X, res.Xhat),
+    }))
 
 
 @app.post("/api/seance")
