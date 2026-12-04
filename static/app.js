@@ -3,6 +3,12 @@
 
 const $ = (id) => document.getElementById(id);
 const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Static mode (free static hosting): replay results the real pipeline computed ahead of time
+// (scripts/build_static_demo.py). The live server is the same page without this flag.
+const STATIC = window.GHOST_STATIC === true;
+let pool = [];
+let poolNext = 0;
+const spectraCache = {};
 let wl = [];
 let chosen = "demo";
 let token = null;
@@ -11,7 +17,43 @@ let showTrue = false;
 
 function status(msg) { $("status").textContent = msg; }
 
+async function getJSON(f) {
+  const r = await fetch(f);
+  if (!r.ok) throw new Error(`${f}: ${r.status}`);
+  return r.json();
+}
+
+async function staticSpectrum(id, x, y) {
+  if (!spectraCache[id]) {
+    const meta = await getJSON(`${id}_spectra.json`);
+    const buf = await (await fetch(`${id}_spectra.bin`)).arrayBuffer();
+    spectraCache[id] = { meta, data: new Uint16Array(buf) };
+  }
+  const { meta, data } = spectraCache[id];
+  const s = meta.step, n = meta.n, C = meta.wavelengths_um.length;
+  const gx = Math.min(n - 1, Math.floor(x / s)), gy = Math.min(n - 1, Math.floor(y / s));
+  const cube = (c) => Array.from({ length: C }, (_, k) =>
+    Math.exp(meta.lmin + data[((c * n + gy) * n + gx) * C + k] / 65535 * (meta.lmax - meta.lmin)));
+  return { wavelengths_um: meta.wavelengths_um, true: cube(0), decoded: cube(1),
+           label: meta.kinds[meta.labels[gy * n + gx]], x: gx * s + Math.floor(s / 2), y: gy * s + Math.floor(s / 2) };
+}
+
+async function staticApi(path, body) {
+  if (path === "/api/night/scenes") { const d = await getJSON("scenes.json"); pool = d.pool || []; return d; }
+  let m = path.match(/^\/api\/night\/scene\/([^/]+)\/thumb$/);
+  if (m) return getJSON(`${decodeURIComponent(m[1])}_thumb.json`);
+  if (path === "/api/night/capture") return getJSON(`${body.scene_id}_capture.json`);
+  if (path === "/api/night/seance") {
+    if (!reduced()) await new Promise((r) => setTimeout(r, 1500)); // a short pause, so the reveal reads
+    return getJSON(`${body.token}_seance.json`);
+  }
+  m = path.match(/^\/api\/night\/spectrum\?token=([^&]+)&x=(\d+)&y=(\d+)$/);
+  if (m) return staticSpectrum(decodeURIComponent(m[1]), Number(m[2]), Number(m[3]));
+  throw new Error("not available in the static demo");
+}
+
 async function api(path, body) {
+  if (STATIC) return staticApi(path, body);
   const opt = body === undefined ? {} :
     { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
   const r = await fetch(path, opt);
@@ -69,8 +111,15 @@ async function loadScenes() {
 }
 
 $("new-night").addEventListener("click", async () => {
-  const seed = 6000 + Math.floor(Math.random() * 90000);
-  const s = { id: `new${seed}`, name: `Random night #${seed}`, note: "a brand-new layout, never seen before" };
+  let s;
+  if (STATIC) {
+    if (!pool.length) return;
+    s = pool[poolNext++ % pool.length];
+    if (document.querySelector(`.scene[data-id="${s.id}"]`)) { choose(s.id); return; }
+  } else {
+    const seed = 6000 + Math.floor(Math.random() * 90000);
+    s = { id: `new${seed}`, name: `Random night #${seed}`, note: "a brand-new layout, never seen before" };
+  }
   const card = sceneCard(s);
   $("scenes").appendChild(card);
   choose(s.id);
@@ -142,7 +191,9 @@ $("seance").addEventListener("click", async () => {
     drawScore(d);
     ["indices", "bands", "spectrum", "score"].forEach((id) => { $(id).hidden = false; });
     const s = d.seconds;
-    status(`Decoded in ${(s.least_squares + s.srnet + s.indices).toFixed(1)} s on the server (${d.device}). ` +
+    const took = (s.least_squares + s.srnet + s.indices).toFixed(1);
+    status((STATIC ? `Replayed: the real pipeline decoded this snapshot in ${took} s (${d.device}). `
+                   : `Decoded in ${took} s on the server (${d.device}). `) +
            "Click any picture to read a pixel's spectrum.");
   } catch (e) {
     status("Error: " + e.message);
@@ -258,7 +309,7 @@ document.addEventListener("click", async (e) => {
   try {
     const d = await api(`/api/night/spectrum?token=${encodeURIComponent(token)}&x=${x}&y=${y}`);
     $("spectrum").hidden = false;
-    plot(d, x, y);
+    plot(d, d.x ?? x, d.y ?? y);
   } catch (_) { /* capture expired: ignore */ }
 });
 

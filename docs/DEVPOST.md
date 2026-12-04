@@ -9,7 +9,7 @@ One snapshot, twelve colours of heat: a metasurface thermal camera that tells a 
 
 **Links**
 - Code: https://github.com/gaoletian737-byte/ghost-thermal-camera (MIT, `.kiro/` at the root)
-- Working app: *(Hugging Face Space URL)*
+- Working app: https://huggingface.co/spaces/letian-gao/ghost-thermal-camera (static replay of 9 nights decoded by the real pipeline; the live server runs locally, see README)
 - Demo video: *(YouTube URL)*
 
 **Built with:** python, pytorch, numpy, scipy, scikit-image, fastapi, uvicorn, html, javascript, css, hugging-face-spaces, docker, playwright, kiro, kiro-crew

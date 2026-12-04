@@ -5,7 +5,9 @@
 Kiroween 2026 entry, **Frankenstein** category: metasurface optics + compressive imaging + a trained
 network + spectral physics, stitched into one haunted web app.
 
-- Live app: *(Hugging Face Space, link added after deploy)*
+- Live app: [huggingface.co/spaces/letian-gao/ghost-thermal-camera](https://huggingface.co/spaces/letian-gao/ghost-thermal-camera)
+  — a free static Space that replays 9 nights the real pipeline decoded ahead of time (Hugging Face
+  runs Python Spaces only on a paid plan). To decode new nights live, run the app locally (below).
 - Demo video: *(YouTube, link added after upload)*
 - How Kiro was used: [KIRO.md](KIRO.md) · Spec: [`.kiro/specs/ghost-thermal-camera/`](.kiro/specs/ghost-thermal-camera/)
 
@@ -103,7 +105,8 @@ python -u scripts/train_srnet_night_v5.py --iters 15000 --init models/srnet_nigh
 | `app/night_api.py`, `static/` | The web app |
 | `app/optics.py`, `app/dip.py`, `app/srnet.py`, `app/haunted.py` | The first version: MASTER airborne data, DIP and SRNet engines, dataset v1 |
 | `scripts/` | Dataset, training, evaluation and figure scripts |
-| `space/`, `scripts/deploy_space.py` | Hugging Face Space (Docker, CPU) |
+| `space/`, `scripts/build_static_demo.py` | The hosted static demo (results of the real pipeline, replayed by the same page) |
+| `space/Dockerfile*`, `scripts/deploy_space.py` | A live Docker Space, for a Hugging Face plan that runs Python |
 
 ## Credits
 
