@@ -8,7 +8,7 @@ network + spectral physics, stitched into one haunted web app.
 - Live app: [huggingface.co/spaces/letian-gao/ghost-thermal-camera](https://huggingface.co/spaces/letian-gao/ghost-thermal-camera)
   — a free static Space that replays 9 nights the real pipeline decoded ahead of time (Hugging Face
   runs Python Spaces only on a paid plan). To decode new nights live, run the app locally (below).
-- Demo video: *(YouTube, link added after upload)*
+- Demo video (2 min 24 s, English voice-over and captions): [youtu.be/wgA4IjgteLs](https://youtu.be/wgA4IjgteLs)
 - How Kiro was used: [KIRO.md](KIRO.md) · Spec: [`.kiro/specs/ghost-thermal-camera/`](.kiro/specs/ghost-thermal-camera/)
 
 ![Ordinary thermal camera vs ghost camera](docs/demo_srnet_night.png)

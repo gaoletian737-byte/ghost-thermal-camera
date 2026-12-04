@@ -53,7 +53,7 @@
 - [ ] 9. Submission
   - [ ] 9.1 Full-size GPU run, record numbers with settings
   - [ ] 9.2 README: what, why, how to run, how Kiro was used
-  - [ ] 9.3 Demo video under 3 minutes on YouTube (public)
+  - [x] 9.3 Demo video under 3 minutes on YouTube (public)
   - [ ] 9.4 Devpost form, Frankenstein category
 
 - [ ] 10. Haunted training dataset (added 2026-12-03)

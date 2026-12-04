@@ -10,7 +10,7 @@ One snapshot, twelve colours of heat: a metasurface thermal camera that tells a 
 **Links**
 - Code: https://github.com/gaoletian737-byte/ghost-thermal-camera (MIT, `.kiro/` at the root)
 - Working app: https://huggingface.co/spaces/letian-gao/ghost-thermal-camera (static replay of 9 nights decoded by the real pipeline; the live server runs locally, see README)
-- Demo video: *(YouTube URL)*
+- Demo video: https://youtu.be/wgA4IjgteLs
 
 **Built with:** python, pytorch, numpy, scipy, scikit-image, fastapi, uvicorn, html, javascript, css, hugging-face-spaces, docker, playwright, kiro, kiro-crew
 
@@ -45,8 +45,9 @@ one shot, so I stitched that optics to a decoder, a neural network and some flam
 - **Decoder**: local weighted least squares (no training) recovers the colour where the scene is
   smooth; SRNet (Bian et al., Nature 2024), trained on our 20 nights, corrects only the pixels that
   fit poorly — fires and edges. A sigmoid gate on the fit's own misfit decides where SRNet may act.
-- **App**: FastAPI + one static page (plain HTML/CSS/JS), scenes generated on the fly, deployed as a
-  Docker Space on a free CPU.
+- **App**: FastAPI + one static page (plain HTML/CSS/JS), scenes generated on the fly. The hosted
+  version is a free static Hugging Face Space that replays 9 nights the real pipeline decoded; the
+  live server runs locally.
 - **Kiro**: spec-driven (14 tasks), three steering docs (physics and honesty, product, tech), two
   hooks, Hypothesis property tests, and Kiro Crew's memory, long-job monitoring, work ledger and
   browser automation. Details in KIRO.md.
@@ -81,13 +82,20 @@ night-time measurements.
 
 ---
 
-## YouTube
+## YouTube (published 2026-12-04: https://youtu.be/wgA4IjgteLs, public)
 
 **Title:** Ghost Thermal Camera — one snapshot, twelve colours of heat (Kiroween 2026)
 
 **Description:**
-A random metasurface in front of one infrared detector records 12 mid-wave bands in one snapshot.
-The séance decodes them, and the colours of heat tell a real flame from embers that look exactly as
-bright, read temperature without emissivity, and reveal swamp gas a thermal camera cannot see.
-Built with Kiro for Kiroween 2026 (Frankenstein category). Code: https://github.com/gaoletian737-byte/ghost-thermal-camera
+A random metasurface in front of one infrared detector records 12 mid-wave bands in one snapshot. The séance decodes them, and the colours of heat tell a real flame from embers that look exactly as bright, read temperature without emissivity, and reveal swamp gas a thermal camera cannot see.
+
+Built with Kiro for Kiroween 2026 (Frankenstein category).
+Try it: https://huggingface.co/spaces/letian-gao/ghost-thermal-camera
+Code: https://github.com/gaoletian737-byte/ghost-thermal-camera
+
 Simulated scenes with assumed values; noise-free snapshots.
+Narration: synthetic voice (Kokoro-82M, Apache-2.0).
+
+**Settings:** not made for kids; no paid promotion; "altered or synthetic content" = yes (AI voice);
+embedding allowed. Video file: `data/demo_video/ghost_thermal_camera_demo_v3_voice.webm`, made by
+`scripts/record_demo_video.py` (picture) and `scripts/make_voiceover.py` (voice).
