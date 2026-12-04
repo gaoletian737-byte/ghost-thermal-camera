@@ -1,6 +1,6 @@
 # How Kiro was used
 
-Everything in this repository was written between 3 and 5 December 2026 in **Kiro Crew**, Kiro's
+Everything in this repository was written between 3 and 4 December 2026 in **Kiro Crew**, Kiro's
 desktop agent app, by one person talking to Kiro in Chinese. The person decided the science and the
 look; Kiro wrote the code, ran the experiments and reported numbers. Earlier lab notebooks were used
 only as reference; their camera model and calibrated mask are unpublished and were kept out of this
