@@ -11,7 +11,7 @@ network + spectral physics, stitched into one haunted web app.
 - Demo video (2 min 24 s, English voice-over and captions): [youtu.be/wgA4IjgteLs](https://youtu.be/wgA4IjgteLs)
 - How Kiro was used: [KIRO.md](KIRO.md) · Spec: [`.kiro/specs/ghost-thermal-camera/`](.kiro/specs/ghost-thermal-camera/)
 
-![Ordinary thermal camera vs ghost camera](docs/demo_srnet_night.png)
+![Ordinary thermal camera vs ghost camera](docs/demo_srnet_night_en.png)
 
 ## Why
 
@@ -113,7 +113,8 @@ python -u scripts/train_srnet_night_v5.py --iters 15000 --init models/srnet_nigh
 - SRNet: Bian *et al.*, "A broadband hyperspectral image sensor with high spatio-temporal resolution",
   *Nature* 2024. Its network code ([YuzheZhang-1999/HyperspecI](https://github.com/YuzheZhang-1999/HyperspecI))
   has no license, so it is not in this repository; `scripts/fetch_srnet_arch.py` downloads the pinned
-  version. Our weights are trained on our own simulated scenes.
+  version. Our weights are trained by us: the night model on our own simulated scenes, and the
+  first-version model on public NASA MASTER data.
 - PnP-GAP: Yuan *et al.*, "Plug-and-Play Algorithms for Large-scale Snapshot Compressive Imaging",
   CVPR 2020 ([PnP-SCI](https://github.com/liuyang12/PnP-SCI)); re-implemented here with a TV prior.
 - MASTER airborne data (NASA) for the first version and its band statistics.
