@@ -108,3 +108,6 @@ footer { text-align: center; color: var(--muted); padding: 10px 0 30px; }
   #img-decoded.reveal { animation: none; }
   .fog.lift { transition: none; }
 }
+
+/* an image without a picture yet shows nothing (not its alt text) */
+.frame img:not([src]) { visibility: hidden; }
