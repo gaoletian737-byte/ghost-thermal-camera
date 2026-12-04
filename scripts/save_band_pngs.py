@@ -1,7 +1,7 @@
 """Save each band of a few representative haunted scenes as a 0-255 grey PNG.
 
-The stretch is the author's `save_bands_as_png` from the earlier notebooks
-(e.g. 03 无监督dip/01 dip.ipynb), unchanged: per band, 2%-98% of the pixels > 0 -> 0-255.
+The stretch is the author's `save_bands_as_png` from the earlier notebooks, unchanged:
+per band, 2%-98% of the pixels > 0 -> 0-255.
 Output: data/haunted/band_png/<scene>/<scene>_Band_01.png ... _Band_12.png, plus a sheet.
 
 Run:  python scripts/save_band_pngs.py

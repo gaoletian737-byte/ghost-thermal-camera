@@ -1,7 +1,7 @@
 """Deep Image Prior U-Net reconstruction (the "seance").
 
-Network and defaults follow the author's notebook
-`04 dip 改 函数 +热启动+unet +早停.ipynb`. One deliberate change is listed in design.md:
+Network and defaults follow the author's earlier, unpublished lab notebook. One deliberate change
+is listed in design.md:
 the returned cube is the network output at the best-loss iteration, so the image and
 the reported best loss always belong together.
 """

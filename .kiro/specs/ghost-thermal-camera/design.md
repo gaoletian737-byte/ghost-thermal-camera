@@ -37,7 +37,7 @@ FastAPI (app/main.py)
 
 ### dip.py
 
-Network, same structure as the author's notebook `04 dip 改 函数 +热启动+unet +早停.ipynb`:
+Network, same structure as in the author's earlier, unpublished lab notebook:
 
 | Part | Layers |
 |---|---|
