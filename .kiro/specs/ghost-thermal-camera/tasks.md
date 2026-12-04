@@ -55,3 +55,30 @@
   - [ ] 9.2 README: what, why, how to run, how Kiro was used
   - [ ] 9.3 Demo video under 3 minutes on YouTube (public)
   - [ ] 9.4 Devpost form, Frankenstein category
+
+- [ ] 10. Haunted training dataset (added 2026-12-03)
+  - [x] 10.1 `scripts/master_stats.py`: MASTER band mean/std/correlation, 8 spectral classes, texture slope, real fire pixels -> `app/master_stats.json` (contiguous 512 x 512 blocks only)
+  - [x] 10.2 `app/haunted.py`: 512 x 512 x 12 scenes, background matched to MASTER band levels, targets: fire, pumpkin, ghost, tombstone, house, window, bat
+  - [x] 10.3 `scripts/make_haunted_dataset.py`: 160 train / 20 val / 20 test to `data/haunted/`, band comparison in `summary.json`, `previews.png`
+  - [x] 10.4 `tests/test_haunted.py` (4 tests)
+  - [ ] 10.5 Train SRNet on the haunted set with 512 x 512 patches
+
+  - Note 2026-12-04: 10.5 superseded by 13 (the user chose one night scene as the standard, then 25 night scenes)
+
+- [x] 11. Night demo scene (added 2026-12-04)
+  - [x] 11.1 `scripts/demo_ghost_camera_scene.py`: one 512 x 512 x 12 night scene; flaming fire and embers with equal broadband pixel by pixel, swamp-gas ghost fire (CH4) against the sky, graves, ghost, pumpkins, haunted house with a hot flue, bats
+  - [x] 11.2 Three spectral indices a broadband camera cannot compute: flame index (4.18 um bump of hot CO2), colour temperature (3.90 / 4.97 um), ghost-fire matched filter (3.28 + 3.44 um)
+  - [x] 11.3 `scripts/demo_broadband_vs_12bands_scene.py`: broadband vs 12 bands, 0-255 stretch, zooms
+- [x] 12. Training-free reconstruction (added 2026-12-04)
+  - [x] 12.1 `app/mathrecon.py`: PnP-GAP with a TV prior (hot pixels) + local weighted least squares (the rest); ghost score on reliable pixels
+  - [x] 12.2 `scripts/eval_mathrecon.py`: passes on masks 100, 101, 102 (noise-free); noise limit recorded
+- [x] 13. Night dataset and SRNet (added 2026-12-04)
+  - [x] 13.1 `app/night_scene.py`: FIXED reproduces the demo scene bit for bit; `sample()` draws new layouts
+  - [x] 13.2 `scripts/make_night_dataset.py`: 20 train / 3 val / 2 test (the demo scene is a test scene)
+  - [x] 13.3 `app/night_check.py`: the pass test (plain and reliable-pixel versions)
+  - [x] 13.4 SRNet v1 (pure) fails; v5 (`app/srnet_night_v5.py`: corrects the least-squares colour only where its fit is poor) passes both test scenes on masks 100-102
+  - [x] 13.5 `tests/test_night.py`
+- [ ] 14. Web app on the night pipeline (replaces 7)
+  - [ ] 14.1 API: scenes generated on the fly, snapshot, seance (least squares + SRNet v5), indices, detections, spectrum
+  - [ ] 14.2 Front end: dark Halloween page; broadband vs 12 bands; three index maps; detections; spectrum on click; reduced motion
+  - [ ] 14.3 `scripts/fetch_srnet_arch.py` in the Docker build (SRNet code is not redistributed)
