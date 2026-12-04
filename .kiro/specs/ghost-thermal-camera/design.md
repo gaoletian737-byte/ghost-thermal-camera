@@ -215,3 +215,11 @@ FastAPI (app/main.py includes app/night_api.py)
 - Local: `python scripts/fetch_srnet_arch.py`, then `python -m uvicorn app.main:app --host 127.0.0.1 --port 8000`.
 - Public: free Hugging Face Spaces run no Python, so the public URL is a static Space. `space/Dockerfile*`
   build the live night app for a plan that runs Python, and fetch SRNet's network code during the build.
+
+### Band pictures (added 2026-12-04)
+
+Section 4 of the page shows each band stretched to 0-255 over the pixels that are not hot
+(`night_api._stretch_band`; hot = `mathrecon.hot_mask` of the cube shown, grown by 2 px), so the fires
+clip to white. The plain 2-98% stretch over all pixels spent the grey levels on the fires in nights
+whose two heaps cover about 2% of the picture, and the swamp gas (3-6% above the sky at 3.28 and
+3.44 um) dropped to about 1 grey level. Other pictures (broadband, snapshot, overlays) keep the plain stretch.

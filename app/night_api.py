@@ -66,6 +66,17 @@ def _stretch(img):
     return np.clip((img - p2) / max(p98 - p2, 1e-12) * 255.0, 0, 255).astype(np.uint8)
 
 
+def _stretch_band(img, hot):
+    """Band picture (added 2026-12-04): the 2-98% stretch over the pixels that are not hot, so the fires
+    clip to white. In nights whose two fire heaps cover ~2% of the picture, the plain stretch spends the
+    grey levels on the fires and the swamp gas drops to about 1 grey level above the sky."""
+    v = img[(img > 0) & ~hot]
+    if v.size == 0:
+        return _stretch(img)
+    p2, p98 = np.percentile(v, (2, 98))
+    return np.clip((img - p2) / max(p98 - p2, 1e-12) * 255.0, 0, 255).astype(np.uint8)
+
+
 def _overlay(base_grey: np.ndarray, rgba: np.ndarray, dim: float = 0.55) -> np.ndarray:
     """Dimmed grey background with an RGBA layer on top -> RGB uint8."""
     g = (base_grey.astype(np.float64) * dim)[..., None].repeat(3, -1)
@@ -265,11 +276,13 @@ def seance(body: SeanceIn):
         det[ind["is_flame"]] = (*KIND_COLOUR["flame"], 240)
         det[ind["is_ghostfire"]] = (*KIND_COLOUR["ghostfire"], 190)
         hot = ind["hot"]
+        hot_h = ndimage.binary_dilation(hot, iterations=2)                    # each cube's own hot pixels
+        hot_t = ndimage.binary_dilation(mathrecon.hot_mask(X), iterations=2)
         res = {
             "token": body.token,
             "decoded_png": _png(_overlay(grey, det, 0.75)),
-            "bands_decoded": [_png(_stretch(Xh[..., k])) for k in range(12)],
-            "bands_true": [_png(_stretch(X[..., k])) for k in range(12)],
+            "bands_decoded": [_png(_stretch_band(Xh[..., k], hot_h)) for k in range(12)],
+            "bands_true": [_png(_stretch_band(X[..., k], hot_t)) for k in range(12)],
             "flame_png": _png(_overlay(grey, _cmap(ind["flame"], hot, -0.1, 0.3, "coolwarm"), 0.45)),
             "temperature_png": _png(_overlay(grey, _cmap(ind["T_colour"], hot, 400, 1400, "inferno"), 0.45)),
             "ghost_png": _png(_overlay(grey, _cmap(np.clip(ind["ghost"], 0, 10), ind["ghost"] != 0, 0, 10,

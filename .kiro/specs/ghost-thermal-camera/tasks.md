@@ -90,3 +90,4 @@
   - [x] 14.1 API: scenes generated on the fly, snapshot, seance (least squares + SRNet v5), indices, detections, spectrum
   - [x] 14.2 Front end: dark Halloween page; broadband vs 12 bands; three index maps; detections; spectrum on click; reduced motion
   - [x] 14.3 `scripts/fetch_srnet_arch.py` in the Docker build (SRNet code is not redistributed): both `space/Dockerfile` and `space/Dockerfile.github` run it
+  - [x] 14.4 Band pictures stretched over the pixels that are not hot, fires clipped to white (added 2026-12-04): in nights whose fire heaps cover ~2% of the picture (the demo night, random nights 6001 and 6003) the plain 2-98% stretch left the swamp gas about 1 grey level above the sky
