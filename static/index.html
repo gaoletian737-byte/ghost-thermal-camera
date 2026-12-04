@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ghost Thermal Camera</title>
+  <meta name="description" content="One snapshot, twelve colours of heat: a metasurface thermal camera that finds what a normal thermal camera cannot.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%91%BB%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the demo</a>
+  <header class="hero">
+    <div class="moon" aria-hidden="true"></div>
+    <h1><span aria-hidden="true">👻</span> Ghost Thermal Camera</h1>
+    <p class="tagline">One snapshot. Twelve colours of heat. See what a thermal camera can't.</p>
+    <p class="sub">A random metasurface in front of a single mid-wave infrared detector (3.3–5.1 µm) mixes
+      12 bands into one coded "ghost image". The séance decodes them, and the colours of heat reveal
+      which fire is real, how hot it is, and the swamp gas no thermal camera can see.</p>
+  </header>
+
+  <main id="main">
+    <section id="pick" aria-labelledby="pick-h">
+      <h2 id="pick-h"><span class="step">1</span> Pick a haunted night</h2>
+      <div id="scenes" class="scenes" role="radiogroup" aria-label="Scenes"></div>
+      <div class="row">
+        <button id="new-night" class="ghost-btn" type="button">🎲 Summon a new random night</button>
+        <button id="capture" class="main-btn" type="button" disabled>📷 Take one snapshot</button>
+      </div>
+      <p class="hint">The scenes are simulated nights (512 × 512 pixels, 12 bands). The first two were never seen in training.</p>
+    </section>
+
+    <section id="compare" aria-labelledby="compare-h" hidden>
+      <h2 id="compare-h"><span class="step">2</span> One snapshot, two cameras</h2>
+      <div class="trio">
+        <figure>
+          <div class="frame" data-pick="broadband"><img id="img-broadband" alt="Broadband thermal image"><div class="tags" id="tags-broadband"></div></div>
+          <figcaption><b>Ordinary thermal camera</b> — all of 3–5 µm in one band. Two hot spots look the same; the swamp gas is invisible.</figcaption>
+        </figure>
+        <figure>
+          <div class="frame" data-pick="snapshot"><img id="img-snapshot" alt="Coded snapshot recorded through the metasurface"></div>
+          <figcaption><b>What the ghost camera records</b> — one coded snapshot. Every pixel sees its own random mix of the 12 bands.</figcaption>
+        </figure>
+        <figure>
+          <div class="frame" data-pick="decoded" id="frame-decoded">
+            <img id="img-decoded" alt="Decoded image with the objects the 12 bands identify">
+            <div class="tags" id="tags-decoded"></div>
+            <div class="fog" id="fog"><span>the spirits are waiting…</span></div>
+          </div>
+          <figcaption><b>Ghost camera after the séance</b> — 12 bands decoded from that one snapshot.</figcaption>
+        </figure>
+      </div>
+      <div class="row">
+        <button id="seance" class="main-btn" type="button">🕯️ Hold the séance (decode 12 bands)</button>
+        <span id="status" class="status" role="status" aria-live="polite"></span>
+      </div>
+      <ul class="legend" aria-label="Legend">
+        <li><i style="background:var(--flame)"></i>open flame (hot CO₂ bump at 4.18 µm); the small red dots are the candles inside the jack-o'-lanterns</li>
+        <li><i style="background:var(--ember)"></i>embers / hot, not a flame</li>
+        <li><i style="background:var(--gas)"></i>ghost fire: swamp gas (CH₄ at 3.3 µm)</li>
+      </ul>
+    </section>
+
+    <section id="indices" aria-labelledby="indices-h" hidden>
+      <h2 id="indices-h"><span class="step">3</span> Three things one band cannot tell</h2>
+      <div class="trio">
+        <figure>
+          <div class="frame" data-pick="flame"><img id="img-flame" alt="Flame index map"></div>
+          <figcaption><b>Flame index</b> — how far 4.18 µm sticks out above its neighbours. Hot CO₂ in a real flame makes a bump; glowing embers and a hot chimney do not.</figcaption>
+        </figure>
+        <figure>
+          <div class="frame" data-pick="temperature"><img id="img-temperature" alt="Colour temperature map"></div>
+          <figcaption><b>Colour temperature</b> — from the ratio of 3.90 and 4.97 µm, so it needs no emissivity. 400 K (dark) to 1400 K (yellow).</figcaption>
+        </figure>
+        <figure>
+          <div class="frame" data-pick="ghost"><img id="img-ghost" alt="Ghost fire score map"></div>
+          <figcaption><b>Ghost-fire score</b> — only 3.28 and 3.44 µm brighten where methane hangs in front of the cold sky. Broadband changes by 0.1%. Judged only where the least-squares fit is reliable.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="bands" aria-labelledby="bands-h" hidden>
+      <h2 id="bands-h"><span class="step">4</span> The 12 bands, each stretched to 0–255</h2>
+      <div class="row" role="group" aria-label="Which cube">
+        <button class="toggle on" id="show-decoded" type="button" aria-pressed="true">decoded from the snapshot</button>
+        <button class="toggle" id="show-true" type="button" aria-pressed="false">truth (simulation)</button>
+      </div>
+      <div id="band-grid" class="band-grid"></div>
+    </section>
+
+    <section id="spectrum" aria-labelledby="spectrum-h" hidden>
+      <h2 id="spectrum-h"><span class="step">5</span> Click any picture to read one pixel's spectrum</h2>
+      <div id="spectrum-plot" class="plot" aria-live="polite"><p class="hint">Click a pixel in any image above.</p></div>
+    </section>
+
+    <section id="score" aria-labelledby="score-h" hidden>
+      <h2 id="score-h">Scoreboard</h2>
+      <div id="score-body"></div>
+    </section>
+
+    <section id="how" aria-labelledby="how-h">
+      <h2 id="how-h">How it works</h2>
+      <ol class="chain">
+        <li><b>Encode.</b> A random metasurface gives every pixel its own transmission in each of 12 MWIR bands. One detector, one exposure: y = Σ<sub>k</sub> Φ<sub>k</sub> · x<sub>k</sub>.</li>
+        <li><b>Decode.</b> Local weighted least squares (no training) recovers the colour where the scene is smooth; SRNet, trained on 20 simulated nights, corrects only the pixels that fit poorly — fires and edges. Brightness comes from each pixel's own measurement.</li>
+        <li><b>Read the colours of heat.</b> 4.18 µm bump → open flame. 3.90 / 4.97 µm → temperature without emissivity. 3.28 + 3.44 µm excess → methane.</li>
+      </ol>
+      <p class="honest"><b>Honest notes.</b> The scenes, temperatures and gas absorption are simulated with assumed values. The snapshot is noise-free. The ghost-fire score is only judged on pixels the least-squares fit explains well.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>Built with Kiro for Kiroween 2026 · <a href="https://github.com/gaoletian737-byte/ghost-thermal-camera">source on GitHub</a> · MIT</p>
+  </footer>
+  <script src="/static/app.js"></script>
+</body>
+</html>

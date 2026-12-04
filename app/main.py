@@ -347,3 +347,9 @@ if STATIC_DIR.is_dir():
     @app.get("/", include_in_schema=False)
     def index():
         return FileResponse(STATIC_DIR / "index.html")
+
+
+# ---------------------------------------------------------------- night demo (added 2026-12-04)
+from .night_api import router as night_router  # noqa: E402
+
+app.include_router(night_router)

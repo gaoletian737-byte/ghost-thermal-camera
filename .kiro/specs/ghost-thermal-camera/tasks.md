@@ -79,6 +79,6 @@
   - [x] 13.4 SRNet v1 (pure) fails; v5 (`app/srnet_night_v5.py`: corrects the least-squares colour only where its fit is poor) passes both test scenes on masks 100-102
   - [x] 13.5 `tests/test_night.py`
 - [ ] 14. Web app on the night pipeline (replaces 7)
-  - [ ] 14.1 API: scenes generated on the fly, snapshot, seance (least squares + SRNet v5), indices, detections, spectrum
-  - [ ] 14.2 Front end: dark Halloween page; broadband vs 12 bands; three index maps; detections; spectrum on click; reduced motion
+  - [x] 14.1 API: scenes generated on the fly, snapshot, seance (least squares + SRNet v5), indices, detections, spectrum
+  - [x] 14.2 Front end: dark Halloween page; broadband vs 12 bands; three index maps; detections; spectrum on click; reduced motion
   - [ ] 14.3 `scripts/fetch_srnet_arch.py` in the Docker build (SRNet code is not redistributed)
