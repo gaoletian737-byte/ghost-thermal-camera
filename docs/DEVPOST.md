@@ -52,8 +52,8 @@ one shot, so I stitched that optics to a decoder, a neural network and some flam
   version is a free static Hugging Face Space that replays 9 nights the real pipeline decoded; the
   live server runs locally.
 - **Kiro**: spec-driven (14 tasks), three steering docs (physics and honesty, product, tech), two
-  hooks, Hypothesis property tests, and Kiro Crew's memory, long-job monitoring, work ledger and
-  browser automation. Details in KIRO.md.
+  hooks (written for the Kiro IDE; they did not run in Kiro Crew), Hypothesis property tests, and
+  Kiro Crew's memory, long-job monitoring, work ledger and browser automation. Details in KIRO.md.
 
 ## Challenges we ran into
 
@@ -68,9 +68,11 @@ one shot, so I stitched that optics to a decoder, a neural network and some flam
 
 ## Accomplishments that we're proud of
 
-- On scenes never used in training, from one noise-free snapshot: every methane wisp found (29–65% of
-  its pixels, 0 false pixels), the flame and the embers told apart (flame index 0.34 vs −0.01, < 0.2%
-  of the embers read as flame), temperatures within 4% (1231 K vs 1190 K, 906 K vs 906 K).
+- On scenes never used in training (the demo night, a test night and 4 random nights), from one
+  noise-free snapshot: every methane wisp found (37–69% of its pixels, 0 false pixels), the flame and
+  the embers told apart (flame index 0.28–0.36 vs about −0.01, ≤ 0.2% of the embers read as flame),
+  and temperatures within 10% for the flame and 1% for the embers (demo night: 1231 K vs 1190 K,
+  906 K vs 906 K).
 - Everything that failed is in the README, with numbers.
 
 ## What we learned
